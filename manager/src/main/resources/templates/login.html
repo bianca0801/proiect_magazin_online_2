@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Login Admin</title>
+  <style>
+    body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background-color: #1E1E1E; padding: 40px; border-radius: 20px; border: 1px solid #333; width: 300px; text-align: center; }
+    h2 { margin-bottom: 20px; color: white; }
+
+    input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: none; background-color: #2C2C2C; color: white; box-sizing: border-box; }
+
+    .btn-login { width: 100%; padding: 12px; background-color: #621bc4; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+    .btn-login:hover { background-color: #7C4DFF; }
+
+
+    .error-msg {
+      background-color: rgba(198, 40, 40, 0.2);
+      color: #ef5350;
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ef5350;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🔐 LOGIN</h2>
+
+  <div th:if="${param.error}" class="error-msg">
+    ❌ <b>Eroare:</b> User sau parolă greșite!
+  </div>
+
+  <form action="/login" method="post">
+    <input type="text" name="username" placeholder="User" required>
+    <input type="password" name="password" placeholder="Parola" required>
+    <button type="submit" class="btn-login">INTRA</button>
+  </form>
+
+  <br>
+  <a href="/" style="color: gray; text-decoration: none; font-size: 14px;">Inapoi</a>
+</div>
+
+</body>
+</html>

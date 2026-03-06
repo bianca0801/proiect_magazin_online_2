@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Client Nou</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background-color: #1E1E1E; padding: 40px; border-radius: 20px; border: 1px solid #333; width: 350px; text-align: center; }
+        h2 { margin-bottom: 30px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px; border: none; background-color: #2C2C2C; color: white; box-sizing: border-box; }
+        .btn-save { width: 100%; padding: 12px; background-color: #621bc4; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 20px; }
+        .btn-save:hover { background-color: #7C4DFF; }
+        a { color: gray; text-decoration: none; font-size: 14px; display: block; margin-top: 15px; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>👥 CLIENT NOU</h2>
+    <form th:action="@{/clienti/save}" th:object="${client}" method="post">
+        <input type="text" th:field="*{nume}" placeholder="Nume" required>
+        <input type="text" th:field="*{prenume}" placeholder="Prenume" required>
+        <input type="email" th:field="*{email}" placeholder="Email">
+        <button type="submit" class="btn-save">SALVEAZA</button>
+    </form>
+    <a href="/selection">Inapoi</a>
+</div>
+</body>
+</html>

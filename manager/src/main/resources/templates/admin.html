@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+        .card {
+            background-color: #1E1E1E;
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            margin-bottom: 40px;
+        }
+
+        h3 {
+            color: #B0BEC5;
+            margin-top: 0;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+
+        th {
+            background-color: #252525;
+            color: #BB86FC;
+            padding: 12px;
+            border: 1px solid #512DA8; /* Bordura mov peste tot */
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #444;
+            border-right: 1px solid #444;
+            border-left: 1px solid #444;   /* <--- AICI AM ADAUGAT LINIA DIN STANGA */
+            vertical-align: middle;
+        }
+
+        tr:nth-child(even) { background-color: #1E1E1E; }
+        tr:nth-child(odd) { background-color: #252525; }
+
+        .input-edit { background-color: #2C2C2C; border: 1px solid #512DA8; color: white; padding: 5px; border-radius: 5px; width: 90%; }
+
+        .btn-logout { background: #D32F2F; color: white; padding: 10px 20px; border-radius: 15px; text-decoration: none; font-weight: bold; }
+        .btn-edit { background-color: #F57C00; color: white; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; margin-right: 5px; }
+        .btn-save { background-color: #00E676; color: black; padding: 6px 12px; border-radius: 8px; border: none; font-size: 13px; font-weight: bold; cursor: pointer; margin-right: 5px; }
+        .btn-cancel { background-color: #757575; color: white; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; }
+        .btn-del { background-color: #C62828; color: white; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>ADMIN DASHBOARD</h1>
+    <a href="/logout" class="btn-logout">Log Out</a>
+</div>
+
+<div class="card">
+    <h3>📦 Stoc Produse</h3>
+    <table>
+        <thead>
+        <tr><th>ID</th><th>Nume</th><th>Pret</th><th>Descriere</th><th>Stoc</th><th>Actiuni</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${listaProduse}">
+
+            <th:block th:if="${editProdusId != p.id}">
+                <td th:text="${p.id}"></td>
+                <td th:text="${p.nume}"></td>
+                <td th:text="${p.pret}"></td>
+                <td th:text="${p.descriere}"></td>
+                <td th:text="${p.stoc}" style="color: #00E676;"></td>
+                <td>
+                    <a th:href="@{/admin(editProdusId=${p.id})}" class="btn-edit">EDIT</a>
+                    <a th:href="@{/admin/delete/produs/{id}(id=${p.id})}" class="btn-del">STERGE</a>
+                </td>
+            </th:block>
+
+            <th:block th:if="${editProdusId == p.id}">
+                <td th:text="${p.id}"></td> <td><input type="text" name="nume" th:value="${p.nume}" class="input-edit" th:form="'form-prod-' + ${p.id}"></td>
+                <td><input type="number" name="pret" th:value="${p.pret}" class="input-edit" style="width: 60px;" th:form="'form-prod-' + ${p.id}"></td>
+                <td><input type="text" name="descriere" th:value="${p.descriere}" class="input-edit" th:form="'form-prod-' + ${p.id}"></td>
+                <td><input type="number" name="stoc" th:value="${p.stoc}" class="input-edit" style="width: 60px;" th:form="'form-prod-' + ${p.id}"></td>
+
+                <td>
+                    <form th:id="'form-prod-' + ${p.id}" th:action="@{/admin/update/produs}" method="post" style="display:inline;">
+                        <input type="hidden" name="id" th:value="${p.id}">
+                        <button type="submit" class="btn-save">SALVEAZA</button>
+                    </form>
+                    <a href="/admin" class="btn-cancel">ANULEAZA</a>
+                </td>
+            </th:block>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>👥 Clienti</h3>
+    <table>
+        <thead>
+        <tr><th>ID</th><th>Nume</th><th>Prenume</th><th>Email</th><th>Actiuni</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${listaClienti}">
+
+            <th:block th:if="${editClientId != c.id}">
+                <td th:text="${c.id}"></td>
+                <td th:text="${c.nume}"></td>
+                <td th:text="${c.prenume}"></td>
+                <td th:text="${c.email}"></td>
+                <td>
+                    <a th:href="@{/admin(editClientId=${c.id})}" class="btn-edit">EDIT</a>
+                    <a th:href="@{/admin/delete/client/{id}(id=${c.id})}" class="btn-del">STERGE</a>
+                </td>
+            </th:block>
+
+            <th:block th:if="${editClientId == c.id}">
+                <td th:text="${c.id}"></td>
+                <td><input type="text" name="nume" th:value="${c.nume}" class="input-edit" th:form="'form-cl-' + ${c.id}"></td>
+                <td><input type="text" name="prenume" th:value="${c.prenume}" class="input-edit" th:form="'form-cl-' + ${c.id}"></td>
+                <td><input type="email" name="email" th:value="${c.email}" class="input-edit" th:form="'form-cl-' + ${c.id}"></td>
+                <td>
+                    <form th:id="'form-cl-' + ${c.id}" th:action="@{/admin/update/client}" method="post" style="display:inline;">
+                        <input type="hidden" name="id" th:value="${c.id}">
+                        <button type="submit" class="btn-save">SALVEAZA</button>
+                    </form>
+                    <a href="/admin" class="btn-cancel">ANULEAZA</a>
+                </td>
+            </th:block>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3>🛒 Comenzi</h3>
+    <table>
+        <thead>
+        <tr><th>Client</th><th>Produs</th><th>Cant</th><th>Actiuni</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${listaComenzi}">
+            <td th:text="${c.client.nume}"></td>
+            <td th:text="${c.produs.nume}"></td>
+            <td th:text="${c.cantitate}"></td>
+
+            <td>
+                <a th:href="@{/admin/delete/comanda(idClient=${c.client.id}, idProdus=${c.produs.id})}"
+                   class="btn-del">STERGE</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

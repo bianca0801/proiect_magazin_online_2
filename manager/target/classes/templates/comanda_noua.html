@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Comanda Noua</title>
+    <style>
+        body { background-color: #121212; color: white; font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { width: 100%; max-width: 600px; padding: 20px; }
+        .card { background-color: #1E1E1E; padding: 30px; border-radius: 20px; border: 1px solid #333; width: 100%; box-sizing: border-box; }
+
+        h2 { color: white; margin-bottom: 10px; margin-top: 0; text-align: center; }
+        h3 { color: #B0BEC5; font-size: 16px; margin-top: 25px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border-radius: 10px; border: none; background-color: #2C2C2C; color: white; box-sizing: border-box; }
+
+        .btn-purple { width: 100%; padding: 12px; background-color: #621bc4; color: white; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-purple:hover { background-color: #7C4DFF; }
+
+        .btn-green { width: 100%; padding: 15px; background-color: #00E676; color: black; border: none; border-radius: 25px; font-weight: bold; cursor: pointer; margin-top: 20px; font-size: 16px; }
+        .btn-green:disabled { background-color: #333; color: gray; cursor: not-allowed; }
+
+        .btn-reset { float: right; color: #EF5350; text-decoration: none; font-size: 12px; border: 1px solid #EF5350; padding: 5px 10px; border-radius: 10px;}
+
+        /* Tabel Cos */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background-color: #252525; border-radius: 10px; overflow: hidden; }
+        th { background-color: #2C2C2C; color: #BB86FC; padding: 10px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #333; color: #ddd; vertical-align: middle; }
+
+        .info-client { background-color: #252525; padding: 15px; border-radius: 10px; border-left: 5px solid #621bc4; margin-bottom: 10px;}
+
+        /* Buton stergere X */
+        .btn-remove-item { text-decoration: none; color: #EF5350; font-weight: bold; font-size: 16px; padding: 5px 10px; border-radius: 50%; }
+        .btn-remove-item:hover { background-color: rgba(239, 83, 80, 0.2); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>PLASARE COMANDA</h2>
+
+        <div th:if="${param.error}" style="background-color: #ffebee; color: #c62828; padding: 10px; border-radius: 10px; margin-bottom: 15px; text-align: center;">
+            ⚠️ Stoc insuficient!
+        </div>
+
+        <h3>Pasul 1: Clientul</h3>
+
+        <div th:if="${session.clientCurent == null}">
+            <form th:action="@{/comenzi/set-client}" method="post" style="display:flex; gap:10px;">
+                <select name="idClient" required style="flex:1;">
+                    <option value="">-- Alege Clientul --</option>
+                    <option th:each="c : ${totiClientii}"
+                            th:value="${c.id}"
+                            th:text="${c.nume + ' ' + c.prenume}"></option>
+                </select>
+                <button type="submit" class="btn-purple" style="width: auto; margin-top:8px;">OK</button>
+            </form>
+        </div>
+
+        <div th:if="${session.clientCurent != null}">
+            <div class="info-client">
+                <span style="color: #B0BEC5;">Client selectat:</span><br>
+                <b style="font-size: 18px;" th:text="${session.clientCurent.nume + ' ' + session.clientCurent.prenume}"></b>
+                <a href="/comenzi/reset" class="btn-reset">Schimba</a>
+            </div>
+        </div>
+
+        <h3>Pasul 2: Adauga Produse</h3>
+        <form th:action="@{/comenzi/adauga-in-cos}" th:object="${comanda}" method="post">
+            <div style="display: flex; gap: 10px;">
+                <select th:field="*{produs}" style="flex: 2;" required>
+                    <option value="">-- Produs --</option>
+                    <option th:each="p : ${toateProdusele}"
+                            th:value="${p.id}"
+                            th:text="${p.nume + ' (Stoc: ' + p.stoc + ')'}"></option>
+                </select>
+                <input type="number" th:field="*{cantitate}" placeholder="Cant." min="1" value="1" style="flex: 1;" required>
+            </div>
+            <button type="submit" class="btn-purple">⬇ PUNE IN COS</button>
+        </form>
+
+        <div style="margin-top: 30px;" th:if="${not #lists.isEmpty(cosCumparaturi)}">
+            <div style="overflow: hidden;">
+                <h3 style="float: left; border: none; margin: 0;">Pasul 3: Cosul Tau</h3>
+                <a href="/comenzi/goleste-cos" style="float: right; color: #EF5350; font-size: 12px; margin-top: 5px;">Goleste Tot</a>
+            </div>
+
+            <table>
+                <thead>
+                <tr>
+                    <th>Produs</th>
+                    <th style="width: 50px; text-align: center;">Cant.</th>
+                    <th style="width: 50px; text-align: center;">Sterge</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${cosCumparaturi}">
+                    <td th:text="${item.produs.nume}"></td>
+                    <td th:text="${item.cantitate}" style="text-align: center;"></td>
+                    <td style="text-align: center;">
+                        <a th:href="@{/comenzi/sterge-item/{id}(id=${item.produs.id})}" class="btn-remove-item">🗑️</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <form th:action="@{/comenzi/finalizeaza}" method="post">
+                <button type="submit" class="btn-green"
+                        th:disabled="${session.clientCurent == null}"
+                        th:title="${session.clientCurent == null} ? 'Selecteaza clientul sus!' : ''">
+                    <span th:if="${session.clientCurent != null}">✅ FINALIZEAZA</span>
+                    <span th:if="${session.clientCurent == null}">⚠ SELECTEAZA CLIENTUL MAI INTAI</span>
+                </button>
+            </form>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cosCumparaturi)}" style="text-align: center; color: gray; margin-top: 20px;">
+            Coșul este gol
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/selection" style="color: gray; text-decoration: none;">Inapoi la Meniu</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
